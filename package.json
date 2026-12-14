@@ -1,0 +1,29 @@
+{
+  "name": "headless-ui-toolkit",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "build": "pnpm -r run build",
+    "test": "pnpm exec vitest run",
+    "test:watch": "pnpm exec vitest",
+    "typecheck": "tsc -b",
+    "dev:playground-react": "pnpm --filter playground-react dev",
+    "dev:playground-vue": "pnpm --filter playground-vue dev",
+    "dev:playground-angular": "pnpm --filter playground-angular start",
+    "build:vercel": "bash scripts/build-playgrounds.sh"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.0",
+    "date-fns": "^4.1.0",
+    "jsdom": "^25.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.6"
+  }
+}

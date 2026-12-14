@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm run build:vercel",
+  "outputDirectory": "dist/playground",
+  "rewrites": [
+    { "source": "/react/:path*", "destination": "/react/index.html" },
+    { "source": "/vue/:path*", "destination": "/vue/index.html" },
+    { "source": "/angular/:path*", "destination": "/angular/index.html" }
+  ]
+}

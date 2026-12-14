@@ -1,0 +1,12 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/core" },
+    { "path": "./packages/behaviors" },
+    { "path": "./packages/data" },
+    { "path": "./packages/http" },
+    { "path": "./packages/router" },
+    { "path": "./packages/react" },
+    { "path": "./packages/navigation" }
+  ]
+}

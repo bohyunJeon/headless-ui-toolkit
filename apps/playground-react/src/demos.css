@@ -1,0 +1,207 @@
+/* Playground only — 시각적으로 setButtonState 변화 확인 */
+
+.playground-button-demo__target {
+  padding: 0.35rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #dadce0;
+  font: inherit;
+  transition:
+    background 0.12s,
+    color 0.12s,
+    opacity 0.12s;
+}
+
+.playground-button-demo__target[data-state="on"] {
+  background: #1a73e8;
+  color: #fff;
+  border-color: #1557b0;
+}
+
+.playground-button-demo__target[data-state="off"] {
+  background: #f1f3f4;
+  color: #3c4043;
+}
+
+.playground-button-demo__target[data-loading] {
+  box-shadow: inset 0 0 0 2px #f9ab00;
+}
+
+.playground-button-demo__target[data-loading]::after {
+  content: " 로딩";
+  font-size: 0.75em;
+  font-weight: 700;
+}
+
+.playground-button-demo__target:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Table demo — @headless-ui-toolkit/data createTableModel + 페이징 */
+.pg-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.pg-data-table th,
+.pg-data-table td {
+  border: 1px solid #dadce0;
+  padding: 0.35rem 0.5rem;
+  text-align: left;
+}
+
+.pg-data-table th {
+  background: #f8f9fa;
+  font-weight: 600;
+}
+
+.pg-data-table__sort-btn {
+  font: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.pg-data-table__sort-btn:hover {
+  color: #1a73e8;
+}
+
+.pg-data-table__pager {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #444;
+}
+
+/* Popover demo — `data-placement`는 createPopover가 세팅, 위치는 CSS */
+.pg-popover-canvas {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  min-height: 220px;
+  min-width: min(100%, 320px);
+  padding: 12px;
+  overflow: visible;
+}
+
+.pg-popover-toolbar {
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.pg-popover-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.pg-popover-anchor {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+}
+
+.pg-popover-panel {
+  position: absolute;
+  z-index: 2;
+  box-sizing: border-box;
+  max-width: 280px;
+  min-height: 88px;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.12);
+}
+
+.pg-popover-anchor .pg-popover-panel[data-placement="bottom"] {
+  top: 100%;
+  left: 0;
+  margin-top: 6px;
+}
+
+.pg-popover-anchor .pg-popover-panel[data-placement="top"] {
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 6px;
+}
+
+.pg-popover-anchor .pg-popover-panel[data-placement="right"] {
+  left: 100%;
+  top: 0;
+  margin-left: 6px;
+}
+
+.pg-popover-anchor .pg-popover-panel[data-placement="left"] {
+  right: 100%;
+  top: 0;
+  margin-right: 6px;
+}
+
+.pg-popover-status {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  margin: 0;
+  font-size: 0.875rem;
+  color: #666;
+}
+
+/* Tooltip demo — createTooltip이 패널에 data-placement 설정, 배치는 CSS(계약과 동일) */
+.pg-tooltip-demo__anchor {
+  position: relative;
+  display: inline-block;
+}
+
+.pg-tooltip-demo__panel {
+  position: absolute;
+  left: 0;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  background: #222;
+  color: #fff;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.pg-tooltip-demo__panel[data-placement="top"] {
+  bottom: 100%;
+  top: auto;
+  margin-bottom: 6px;
+  margin-top: 0;
+}
+
+.pg-tooltip-demo__panel[data-placement="bottom"] {
+  top: 100%;
+  bottom: auto;
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.pg-tooltip-demo__panel[data-placement="left"] {
+  right: 100%;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-right: 6px;
+  margin-bottom: 0;
+  margin-top: 0;
+}
+
+.pg-tooltip-demo__panel[data-placement="right"] {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin-left: 6px;
+  margin-bottom: 0;
+  margin-top: 0;
+}

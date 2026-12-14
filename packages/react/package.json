@@ -1,0 +1,32 @@
+{
+  "name": "@headless-ui-toolkit/react",
+  "version": "1.0.0",
+  "description": "React hooks and adapters for headless-ui-toolkit behaviors",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepare": "tsup"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0"
+  },
+  "dependencies": {
+    "@headless-ui-toolkit/behaviors": "workspace:*",
+    "@headless-ui-toolkit/core": "workspace:*"
+  }
+}

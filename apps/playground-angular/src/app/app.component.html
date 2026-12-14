@@ -1,0 +1,679 @@
+<div class="pg-shell">
+  <aside class="pg-shell__aside" *ngIf="routerReady">
+    <p class="pg-shell__aside-title">메뉴</p>
+    <ul class="pg-shell__nav-list">
+      <li><a href="/playground" (click)="navTo($event, '/playground')">홈</a></li>
+      <li><a href="/playground/demos" (click)="navTo($event, '/playground/demos')">컴포넌트 데모</a></li>
+      <li><a href="/playground/router" (click)="navTo($event, '/playground/router')">Router</a></li>
+      <li><a href="/playground/nav" (click)="navTo($event, '/playground/nav')">Nav · 개요</a></li>
+      <li><a href="/playground/nav/items" (click)="navTo($event, '/playground/nav/items')">Nav · 항목</a></li>
+      <li><a href="/playground/nav/about" (click)="navTo($event, '/playground/nav/about')">Nav · 노트</a></li>
+    </ul>
+  </aside>
+  <main class="pg-shell__main">
+    <ng-container *ngIf="playgroundView === 'home'">
+      <h1>headless-ui-toolkit playground (Angular)</h1>
+      <p class="lead">
+        왼쪽 메뉴로 페이지를 전환합니다. 트리형 <code>createNavigation</code> 예시는 React/Vue 플레이그라운드와 맞춰 두었습니다.
+      </p>
+    </ng-container>
+
+    <ng-container *ngIf="playgroundView === 'router'">
+      <h1>Router (createRouter)</h1>
+      <p class="hint">
+        <code>push</code> / <code>replace</code> · <code>matchPattern(&quot;/demo/:id&quot;, …)</code> ·
+        <code>parseQuery</code>.
+      </p>
+      <p class="mono path-line">현재 경로: <code>{{ routerPath }}</code></p>
+      <p class="hint">
+        <code>/demo/:id</code> 매칭:
+        <code>{{ routerMatchDemo ? (routerMatchDemo.params | json) : "null" }}</code>
+      </p>
+      <p class="hint pg-router-query">쿼리: <code>{{ routerQueryParsed | json }}</code></p>
+      <div class="btn-row">
+        <button type="button" (click)="routerPush('/demo')">push /demo</button>
+        <button type="button" (click)="routerPush('/demo/42')">push /demo/42</button>
+        <button type="button" (click)="routerReplace('/demo?q=hello')">replace ?q=hello</button>
+      </div>
+    </ng-container>
+
+    <ng-container *ngIf="playgroundView === 'nav'">
+      <h1>Navigation</h1>
+      <p class="hint">현재 pathname: <code>{{ routerPathOnly }}</code></p>
+      <nav aria-label="breadcrumb" *ngIf="pgNavCrumbs.length">
+        <ol class="pg-breadcrumb">
+          <li *ngFor="let c of pgNavCrumbs; let i = index">
+            <span *ngIf="i > 0" aria-hidden="true"> / </span>
+            <a *ngIf="c.path" [href]="c.path!" (click)="navTo($event, c.path!)">{{ c.label }}</a>
+            <span *ngIf="!c.path">{{ c.label }}</span>
+          </li>
+        </ol>
+      </nav>
+      <p *ngIf="routerPathOnly === '/playground/nav/items'">사이드바 <strong>항목 예시</strong>와 같은 URL입니다.</p>
+      <p *ngIf="routerPathOnly === '/playground/nav/about'">
+        <code>&#64;headless-ui-toolkit/navigation</code>은 헤드리스 상태·ARIA props만 제공합니다.
+      </p>
+      <p *ngIf="routerPathOnly === '/playground/nav'">Navigation 개요 — 하위 링크로 이동해 보세요.</p>
+    </ng-container>
+
+    <div class="wrap" [hidden]="playgroundView !== 'demos'">
+      <h1>컴포넌트 데모</h1>
+      <p class="lead">
+        <code>&#64;headless-ui-toolkit/behaviors</code> (Tabs, Dialog, Disclosure, Switch, Calendar …),
+        <code>&#64;headless-ui-toolkit/http</code> + <code>buildMonthGrid</code> (<code>&#64;headless-ui-toolkit/core</code>). Router·Navigation
+        화면은 왼쪽 메뉴에서 이동하세요.
+      </p>
+      <p class="hint hint--lead">
+        각 <code>&lt;section&gt;</code>은 <strong>서로 독립</strong>된 예제입니다. 한 묶음으로 한꺼번에 테스트할 필요는 없습니다.
+      </p>
+
+  <section>
+    <h2>Tabs</h2>
+    <div #tabsRoot>
+      <div role="tablist" aria-orientation="horizontal">
+        <button type="button" role="tab" id="ng-demo-tab-0">첫째</button>
+        <button type="button" role="tab" id="ng-demo-tab-1">둘째</button>
+        <button type="button" role="tab" id="ng-demo-tab-2">셋째</button>
+      </div>
+      <div role="tabpanel" aria-labelledby="ng-demo-tab-0">패널 A — 내용</div>
+      <div role="tabpanel" aria-labelledby="ng-demo-tab-1">패널 B — 내용</div>
+      <div role="tabpanel" aria-labelledby="ng-demo-tab-2">패널 C — 내용</div>
+    </div>
+    <p class="log">{{ tabLog }}</p>
+  </section>
+
+  <section>
+    <h2>Dialog</h2>
+    <button #dialogTrigger type="button">다이얼로그 열기</button>
+    <div #dialogContent data-state="closed" class="dialog-panel">
+      <p>뒤는 기본 딤, 포커스는 패널 안에만. Tab / Shift+Tab, 백드롭 클릭, Escape로 닫기.</p>
+      <button type="button">안쪽 버튼</button>
+      <button type="button" (click)="toggleDialog()">닫기</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dialog (닫기 검증)</h2>
+    <p class="hint">
+      <code>validateFormsOnClose</code>: <code>&lt;form&gt;</code> 또는 폼 밖 컨트롤에 HTML5 제약 검사.
+      <code>onBeforeClose</code>: 그다음 체크박스(앱 조건). <code>close(&#123; force: true &#125;)</code>는 검증 생략.
+    </p>
+    <button #dialogValidationTrigger type="button">검증 다이얼로그 열기</button>
+    <div
+      #dialogValidationContent
+      data-state="closed"
+      role="dialog"
+      aria-labelledby="ng-validation-dialog-title"
+      class="dialog-panel"
+    >
+      <h3 id="ng-validation-dialog-title">폼마다 다른 규칙 (HTML + 앱 훅)</h3>
+      <form class="validation-form">
+        <p class="validation-form__label">폼 A — 이름</p>
+        <label class="validation-field">
+          이름 (필수)
+          <input name="profileName" required autocomplete="name" />
+        </label>
+      </form>
+      <form class="validation-form">
+        <p class="validation-form__label">폼 B — 연락처</p>
+        <label class="validation-field">
+          이메일
+          <input name="contactEmail" type="email" required placeholder="you@example.com" />
+        </label>
+      </form>
+      <div class="validation-agree">
+        <label class="validation-agree__row">
+          <input type="checkbox" [checked]="dialogAgree" (change)="onDialogAgreeChange($event)" />
+          <span>위 내용을 확인했습니다 (<code>onBeforeClose</code>)</span>
+        </label>
+        <p *ngIf="dialogAgreeError" role="alert" class="validation-agree__error">
+          확인란을 선택한 뒤 닫을 수 있습니다.
+        </p>
+      </div>
+      <div class="validation-actions">
+        <button type="button" (click)="toggleValidationDialog()">닫기 시도</button>
+        <button type="button" title="검증 생략" (click)="forceCloseValidationDialog()">강제 닫기 (force)</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Disclosure (createDisclosure)</h2>
+    <p class="hint"><code>createDisclosure</code> — <code>ngAfterViewInit</code>에서 트리거·패널에 연결.</p>
+    <button #disclosureTrigger type="button">세부 정보</button>
+    <div #disclosureContent class="disclosure-panel">
+      <p>디스클로저 패널 본문입니다.</p>
+    </div>
+    <p class="log" aria-live="polite">패널: {{ disclosureOpen ? "열림" : "닫힘" }}</p>
+  </section>
+
+  <section>
+    <h2>Popover</h2>
+    <p class="hint">
+      <code>createPopover</code> — <code>placement</code>→<code>data-placement</code>, 배치는 컴포넌트 CSS. Escape·바깥 클릭,
+      선택적 trapFocus.
+    </p>
+    <div class="pg-popover-canvas">
+      <div class="pg-popover-toolbar">
+        <label>
+          배치
+          <select [value]="popoverPlacement" (change)="onPopoverPlacementChange($event)">
+            <option value="top">top</option>
+            <option value="bottom">bottom</option>
+            <option value="left">left</option>
+            <option value="right">right</option>
+          </select>
+        </label>
+      </div>
+      <div class="pg-popover-anchor">
+        <button #popoverTrigger type="button">팝오버 {{ popoverOpen ? "닫기" : "열기" }}</button>
+        <div #popoverContent class="pg-popover-panel">
+          <p>플로팅 패널 본문입니다.</p>
+        </div>
+      </div>
+      <p class="pg-popover-status" aria-live="polite">상태: {{ popoverOpen ? "열림" : "닫힘" }}</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dropdown menu</h2>
+    <p class="hint"><code>createDropdownMenu</code> — <code>role="menu"</code> / <code>menuitem</code>.</p>
+    <button #menuTrigger type="button">작업</button>
+    <div #menuEl class="menu-demo">
+      <div role="menuitem" tabindex="-1" class="menu-demo__item">복사</div>
+      <div role="menuitem" tabindex="-1" class="menu-demo__item">붙여넣기</div>
+      <div role="menuitem" tabindex="-1" class="menu-demo__item">삭제</div>
+    </div>
+    <p class="log" aria-live="polite">마지막 선택: {{ menuLog || "—" }}</p>
+  </section>
+
+  <section>
+    <h2>Select</h2>
+    <p class="hint"><code>createSelect</code> — 버튼 + <code>listbox</code>.</p>
+    <button #selectTrigger type="button" class="select-trigger">{{ selectLabel }}</button>
+    <ul #selectListbox role="listbox" class="select-listbox">
+      <li *ngFor="let label of selectOptions" role="option" class="select-listbox__opt">{{ label }}</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Combobox</h2>
+    <p class="hint"><code>createCombobox</code> — ↑↓·Enter/Tab 확정, 후보 1개면 닫힌 채 Enter. 목록 변경 시 <code>syncOptions()</code>.</p>
+    <p class="log log--sub" aria-live="polite">
+      목록 열림: <strong>{{ comboListOpen ? "예" : "아니오" }}</strong>
+      <span class="muted">(후보 2개 이상이면 닫힌 채 Enter는 확정 안 함)</span>
+    </p>
+    <input
+      #comboInput
+      type="text"
+      class="combo-input"
+      [value]="comboQuery"
+      (input)="onComboQueryInput($event)"
+      aria-label="프레임워크 검색"
+    />
+    <ul #comboListbox role="listbox" class="combo-listbox">
+      <li *ngFor="let label of comboFiltered" role="option" class="combo-listbox__opt">{{ label }}</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Toast</h2>
+    <p class="hint"><code>createToastRegion</code> — polite / assertive(<code>role="alert"</code>) 영역을 구분했습니다.</p>
+    <div #toastRegionEl class="toast-region"></div>
+    <div class="btn-row">
+      <button type="button" class="field-toggle" (click)="pushDemoToast()">토스트 (3.5초)</button>
+      <button type="button" class="field-toggle" (click)="pushDemoToastSticky()">유지 (자동 제거 없음)</button>
+    </div>
+    <p class="toast-assertive-label">Assertive 라이브 영역</p>
+    <div #toastAssertiveRegionEl class="toast-region toast-region--assertive"></div>
+    <button type="button" class="field-toggle" (click)="pushDemoToastAssertive()">Assertive 토스트</button>
+  </section>
+
+  <section>
+    <h2>Accordion</h2>
+    <p class="hint"><code>createAccordion</code> — <code>single</code>과 <code>multiple</code>을 각각 별도 루트로 연결했습니다.</p>
+    <h3 class="subsection-title">single</h3>
+    <div #accordionRootEl class="accordion-root">
+      <div data-accordion-item class="accordion-item">
+        <button type="button" data-accordion-trigger class="accordion-trigger">섹션 A</button>
+        <div data-accordion-panel class="accordion-panel">패널 A</div>
+      </div>
+      <div data-accordion-item class="accordion-item">
+        <button type="button" data-accordion-trigger class="accordion-trigger">섹션 B</button>
+        <div data-accordion-panel class="accordion-panel">패널 B</div>
+      </div>
+    </div>
+    <h3 class="subsection-title">multiple</h3>
+    <p class="log log--sub" aria-live="polite">열린 섹션 인덱스: <code>{{ accordionMultiOpenDesc }}</code></p>
+    <div #accordionMultiRootEl class="accordion-root accordion-root--multi">
+      <div data-accordion-item class="accordion-item">
+        <button type="button" data-accordion-trigger class="accordion-trigger">다중 A</button>
+        <div data-accordion-panel class="accordion-panel">동시에 여러 패널 열기</div>
+      </div>
+      <div data-accordion-item class="accordion-item">
+        <button type="button" data-accordion-trigger class="accordion-trigger">다중 B</button>
+        <div data-accordion-panel class="accordion-panel">패널 B</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Tooltip</h2>
+    <p class="hint"><code>createTooltip</code> — 버튼으로 <code>data-placement</code>만 바꿔 봅니다.</p>
+    <div class="btn-row">
+      <button type="button" class="field-toggle" (click)="setTooltipPlacement('top')">placement: top</button>
+      <button type="button" class="field-toggle" (click)="setTooltipPlacement('bottom')">placement: bottom</button>
+    </div>
+    <div class="tooltip-wrap">
+      <button #tooltipTr type="button">툴팁 트리거</button>
+      <div #tooltipCt class="tooltip-panel">설명</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Command palette</h2>
+    <p class="hint">
+      <code>createDialog</code> + <code>createCommandPalette</code>. <kbd>Cmd/Ctrl+K</kbd> 또는 버튼으로 열기. 입력이 있을 때 <kbd>Esc</kbd>는 입력만 비웁니다.
+    </p>
+    <p class="log" aria-live="polite">팔레트: {{ paletteLog || "—" }}</p>
+    <button type="button" class="field-toggle" (click)="openPaletteDialog()">명령 팔레트 열기</button>
+    <div
+      #paletteDialogCt
+      role="dialog"
+      aria-modal="true"
+      aria-label="명령 팔레트"
+      data-state="closed"
+      class="palette-dialog"
+    >
+      <input
+        #paletteIn
+        type="search"
+        class="combo-input"
+        [value]="paletteQuery"
+        (input)="onPaletteQueryInput($event)"
+        placeholder="명령 검색…"
+        aria-label="명령 검색"
+      />
+      <ul #paletteLb role="listbox" class="combo-listbox">
+        <li *ngFor="let label of paletteFiltered" role="option" class="combo-listbox__opt">{{ label }}</li>
+      </ul>
+      <button type="button" class="field-toggle" (click)="closePaletteDialog()">닫기</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>TreeView</h2>
+    <p class="hint"><code>createTreeView</code> — 세로 roving, <code>aria-expanded</code>가 있는 항목에서 ←/→.</p>
+    <div #treeRootEl role="tree" class="tree-root">
+      <div role="treeitem" tabindex="0" [attr.aria-expanded]="treeExpanded" class="tree-item">프로젝트</div>
+      <div *ngIf="treeExpanded" role="group" class="tree-group">
+        <div role="treeitem" tabindex="-1" class="tree-item">src</div>
+        <div role="treeitem" tabindex="-1" class="tree-item">README.md</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Toolbar (ARIA)</h2>
+    <p class="toolbar-hint">
+      <code>createToolbar</code> — Tab 한 번 + ←/→ 또는 클릭으로 이동. 가운데 <code>disabled</code>는 roving에서 제외됩니다.
+    </p>
+    <div #toolbarRootEl class="toolbar-demo" aria-label="텍스트 서식">
+      <button type="button" aria-label="굵게" class="toolbar-demo__btn toolbar-demo__btn--bold"><strong>B</strong></button>
+      <button type="button" disabled aria-label="사용 안 함(데모)" class="toolbar-demo__btn toolbar-demo__btn--disabled">—</button>
+      <button type="button" aria-label="기울임" class="toolbar-demo__btn toolbar-demo__btn--italic">I</button>
+      <button type="button" aria-label="밑줄" class="toolbar-demo__btn toolbar-demo__btn--underline">U</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Slider (range)</h2>
+    <p class="hint"><code>createRangeSlider</code> — 입력에 <code>data-state</code>(at-min / in-range / at-max)가 붙습니다.</p>
+    <p class="log log--sub" aria-live="polite"><code>data-state</code>: <strong>{{ rangeDataState }}</strong></p>
+    <input
+      #rangeIn
+      type="range"
+      min="0"
+      max="100"
+      value="40"
+      aria-label="볼륨"
+      class="range-demo"
+      (input)="onRangeContractInput($event)"
+    />
+  </section>
+
+  <section>
+    <h2>NumberInput</h2>
+    <p class="hint"><code>createNumberInput</code> — ↑↓ 스텝, PgUp/PgDn×10, Home/End=min/max.</p>
+    <p class="log log--sub" aria-live="polite">현재 값: <strong>{{ numberDisplay }}</strong></p>
+    <input
+      #numberIn
+      type="number"
+      min="0"
+      max="100"
+      step="1"
+      value="10"
+      aria-label="수량"
+      class="number-demo"
+      (input)="onNumberDemoInput($event)"
+    />
+  </section>
+
+  <section>
+    <h2>Form primitives (core)</h2>
+    <p class="hint"><code>createFormFieldIds</code>, <code>setAriaDescribedBy</code>, <code>setFieldInvalid</code>.</p>
+    <label [id]="demoFieldIds.labelId" [attr.for]="demoFieldIds.controlId" class="field-label">닉네임</label>
+    <input
+      #fieldDemoInput
+      [id]="demoFieldIds.controlId"
+      type="text"
+      autocomplete="nickname"
+      class="field-input"
+    />
+    <p [id]="demoFieldIds.descriptionId" class="field-desc">공개 프로필에 표시됩니다.</p>
+    <p
+      [id]="demoFieldIds.errorId"
+      role="alert"
+      class="field-error"
+      [style.display]="fieldDemoError ? 'block' : 'none'"
+    >
+      한 글자 이상 입력하세요.
+    </p>
+    <button type="button" class="field-toggle" (click)="toggleFieldDemoError()">오류 토글 (데모)</button>
+  </section>
+
+  <section>
+    <h2>Switch</h2>
+    <div class="row">
+      <button #switchRoot type="button">알림</button>
+      <span aria-live="polite" class="mono">
+        상태: <strong>{{ switchOn ? "On" : "Off" }}</strong>
+        <span class="muted">(aria-checked: {{ switchOn }})</span>
+      </span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Calendar</h2>
+    <p class="hint">
+      <strong>옵션1</strong> (현재 예제): 이전/다음 달 버튼만으로 월 이동.
+      <code>createCalendarMonthBehavior</code> + <code>buildMonthGrid</code>. 날짜 셀 클릭 또는 그리드 포커스 후 키보드. 커서:
+      <code>{{ calCursor.toLocaleDateString() }}</code>
+    </p>
+    <div class="cal-wrap">
+      <div class="cal-nav">
+        <button type="button" aria-label="이전 달" (click)="stepCalendarMonth(-1)">‹</button>
+        <span aria-live="polite">{{ calMonthLabel }}</span>
+        <button type="button" aria-label="다음 달" (click)="stepCalendarMonth(1)">›</button>
+      </div>
+      <div
+        #calGrid
+        role="grid"
+        tabindex="0"
+        aria-label="달력"
+        class="cal-grid"
+      >
+        <div
+          *ngFor="let cell of calendarCells; trackBy: trackByIdx; let i = index"
+          role="gridcell"
+          tabindex="-1"
+          class="cal-cell"
+          [class.cal-cell--muted]="!cell.inCurrentMonth"
+          [class.cal-cell--cursor]="isCursorDay(cell)"
+          (click)="onCalendarCellClick(cell)"
+          (keydown)="onCalendarCellKeydown($event, cell)"
+        >
+          {{ cell.date.getDate() }}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Datepicker (dialog)</h2>
+    <p class="hint">
+      일반 <strong>Calendar</strong>와 구분: 필드 클릭 시 <code>createDialog</code> 패널이 열리고, 안에서
+      <code>createInlineDatePicker</code>.
+      <strong>옵션2</strong> (현재 예제): 연·월은 소비자 UI로 자유롭게 — 여기서는 <code>setCursor</code>에 연결한 number 입력.
+    </p>
+    <label style="display: block; margin-bottom: 0.75rem; font-size: 0.875rem">
+      예약일
+      <input
+        #datePickerField
+        type="text"
+        readonly
+        [value]="datePickerDisplay"
+        placeholder="날짜를 선택하세요"
+        aria-haspopup="dialog"
+        aria-labelledby="ng-datepicker-dialog-title"
+        style="
+          display: block;
+          margin-top: 6px;
+          width: 100%;
+          max-width: 280px;
+          padding: 0.4rem 0.5rem;
+          cursor: pointer;
+          background: #fafafa;
+        "
+        (keydown.enter)="$event.preventDefault()"
+        (keydown.space)="$event.preventDefault()"
+      />
+    </label>
+    <div
+      #datePickerPanel
+      data-state="closed"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ng-datepicker-dialog-title"
+      class="dialog-panel"
+      style="width: min(380px, 92vw); max-width: 380px"
+    >
+      <h3 id="ng-datepicker-dialog-title" style="font-size: 1rem; margin: 0 0 0.75rem">날짜 선택</h3>
+      <label class="row" style="margin-bottom: 0.75rem; font-size: 0.85rem">
+        <input
+          type="checkbox"
+          [checked]="inlinePickerWithTime"
+          (change)="onInlinePickerWithTimeChange($event)"
+        />
+        시간 포함
+      </label>
+      <div *ngIf="inlinePickerWithTime" style="margin-bottom: 0.5rem">
+        <label for="ng-inline-dp-time" style="font-size: 0.8rem; margin-right: 8px">시각</label>
+        <input #inlinePickerTime id="ng-inline-dp-time" type="time" />
+      </div>
+      <div class="row" style="margin-bottom: 8px; flex-wrap: wrap; gap: 0.75rem; font-size: 0.85rem">
+        <label style="display: flex; align-items: center; gap: 6px">
+          연도
+          <input
+            type="number"
+            min="1900"
+            max="2100"
+            aria-label="달력 연도"
+            [value]="inlinePickerCursor.getFullYear()"
+            (input)="onInlinePickerYearInput($event)"
+            style="width: 5.5rem; padding: 0.25rem 0.35rem"
+          />
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px">
+          월
+          <input
+            type="number"
+            min="1"
+            max="12"
+            aria-label="달력 월"
+            [value]="inlinePickerCursor.getMonth() + 1"
+            (input)="onInlinePickerMonthInput($event)"
+            style="width: 3.5rem; padding: 0.25rem 0.35rem"
+          />
+        </label>
+      </div>
+      <div
+        #inlinePickerGrid
+        role="grid"
+        tabindex="0"
+        aria-label="달력 그리드"
+        class="cal-grid"
+      >
+        <div
+          *ngFor="let cell of inlinePickerCells; trackBy: trackByIdx; let i = index"
+          role="gridcell"
+          tabindex="-1"
+          class="cal-cell"
+          [attr.data-datepicker-day]="formatLocalDateKey(cell.date)"
+          [class.cal-cell--muted]="!cell.inCurrentMonth"
+          [class.cal-cell--cursor]="isInlinePickerCursorDay(cell)"
+          [class.cal-cell--selected]="isInlinePickerSelectedDay(cell)"
+        >
+          {{ cell.date.getDate() }}
+        </div>
+      </div>
+      <button type="button" class="field-toggle" style="margin-top: 0.75rem" (click)="closeDatePickerDialog()">
+        닫기
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Table (createTableModel)</h2>
+    <p class="hint">
+      <code>&#64;headless-ui-toolkit/data</code> 헤드리스 정렬 모델 + <code>getPageSlice</code> 페이징. 헤더 클릭: 오름 → 내림 →
+      정렬 해제.
+    </p>
+    <table class="pg-data-table">
+      <thead>
+        <tr>
+          <th scope="col" [attr.aria-sort]="tableAriaSort('name')">
+            <button type="button" class="pg-data-table__sort-btn" (click)="onTableSortHeader('name')">
+              이름
+            </button>
+          </th>
+          <th scope="col" [attr.aria-sort]="tableAriaSort('dept')">
+            <button type="button" class="pg-data-table__sort-btn" (click)="onTableSortHeader('dept')">
+              팀
+            </button>
+          </th>
+          <th scope="col" [attr.aria-sort]="tableAriaSort('score')">
+            <button type="button" class="pg-data-table__sort-btn" (click)="onTableSortHeader('score')">
+              점수
+            </button>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of tablePageRows; trackBy: trackByRowId">
+          <td>{{ row.name }}</td>
+          <td>{{ row.dept }}</td>
+          <td>{{ row.score }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="pg-data-table__pager">
+      <button type="button" [disabled]="tableTotalPages === 0 || tableSafePage <= 0" (click)="prevTablePage()">
+        이전
+      </button>
+      <span>
+        {{ tableTotalPages === 0 ? "0" : tableSafePage + 1 }} / {{ tableTotalPages }} 페이지 (행
+        {{ tableSorted.length }}개)
+      </span>
+      <button
+        type="button"
+        [disabled]="tableTotalPages === 0 || tableSafePage >= tableTotalPages - 1"
+        (click)="nextTablePage()"
+      >
+        다음
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2>HTTP (createHttpClient)</h2>
+    <p class="hint">
+      <code>baseUrl</code> + <code>GET /posts/1</code> (JSONPlaceholder). 네트워크 필요.
+    </p>
+    <button type="button" [disabled]="httpLoading" (click)="httpFetchDemo()">
+      {{ httpLoading ? "요청 중…" : "GET posts/1" }}
+    </button>
+    <p *ngIf="httpError" role="alert" class="http-error">{{ httpError }}</p>
+    <pre *ngIf="httpJson" class="http-json">{{ httpJson }}</pre>
+  </section>
+
+  <section class="playground-button-demo">
+    <h2>Button (setButtonState)</h2>
+    <p class="hint">
+      아래 스타일은 플레이그라운드용. DOM에는 data-state·data-loading·disabled 등이 붙습니다.
+    </p>
+    <button #btnDemo type="button" class="playground-button-demo__target">토글 버튼</button>
+    <p class="btn-state-log" aria-live="polite">상태: {{ btnState | json }}</p>
+    <div class="btn-row">
+      <button type="button" (click)="toggleBtnPressed()">pressed</button>
+      <button type="button" (click)="toggleBtnDisabled()">disabled</button>
+      <button type="button" (click)="toggleBtnLoading()">loading</button>
+    </div>
+  </section>
+
+  <section class="pg-style-guide wrap-section">
+    <h2>CSS는 어떻게 입히나요?</h2>
+    <p class="pg-style-guide__lead">
+      라이브러리는 스타일 파일을 넣지 않습니다. 제품 CSS에서
+      <code>data-state</code>, <code>data-loading</code>, <code>disabled</code> 등을 선택해 입히면 됩니다.
+      아래는 같은 <code>setButtonState</code>에 서로 다른 클래스를 붙인 예입니다.
+    </p>
+    <table class="pg-style-table">
+      <thead>
+        <tr>
+          <th>DOM / 속성</th>
+          <th>용도</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>data-state="on" | "off"</code></td>
+          <td>토글·pressed</td>
+        </tr>
+        <tr>
+          <td><code>data-loading</code> / <code>aria-busy</code></td>
+          <td>로딩</td>
+        </tr>
+        <tr>
+          <td><code>disabled</code> / <code>data-disabled</code></td>
+          <td>비활성</td>
+        </tr>
+      </tbody>
+    </table>
+    <pre class="pg-code-block">{{ styleGuideCode }}</pre>
+    <p class="pg-style-guide__lead">
+      <span class="pg-style-guide__controls-label">공통 상태:</span>
+    </p>
+    <div class="pg-style-guide__controls">
+      <button type="button" (click)="toggleStylePressed()">pressed</button>
+      <button type="button" (click)="toggleStyleDisabled()">disabled</button>
+      <button type="button" (click)="toggleStyleLoading()">loading</button>
+    </div>
+    <p class="pg-style-guide__log" aria-live="polite">DOM: {{ styleCompare | json }}</p>
+    <div class="pg-compare-grid">
+      <div class="pg-compare-card">
+        <h3>변형 A · 캡슐</h3>
+        <p><code>.pg-variant-pill</code></p>
+        <div class="pg-compare-btn-wrap">
+          <button #styleRefA type="button" class="pg-variant-pill">Pill</button>
+        </div>
+      </div>
+      <div class="pg-compare-card">
+        <h3>변형 B · 고스트</h3>
+        <p><code>.pg-variant-ghost</code></p>
+        <div class="pg-compare-btn-wrap">
+          <button #styleRefB type="button" class="pg-variant-ghost">Ghost</button>
+        </div>
+      </div>
+      <div class="pg-compare-card">
+        <h3>변형 C · 아웃라인</h3>
+        <p><code>.pg-variant-outline</code></p>
+        <div class="pg-compare-btn-wrap">
+          <button #styleRefC type="button" class="pg-variant-outline">Outline</button>
+        </div>
+      </div>
+    </div>
+  </section>
+    </div>
+  </main>
+</div>

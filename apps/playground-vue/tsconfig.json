@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "preserve",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "noEmit": true,
+    "paths": {
+      "@headless-ui-toolkit/behaviors": ["../../packages/behaviors/src/index.ts"],
+      "@headless-ui-toolkit/core": ["../../packages/core/src/index.ts"],
+      "@headless-ui-toolkit/data": ["../../packages/data/src/index.ts"],
+      "@headless-ui-toolkit/http": ["../../packages/http/src/index.ts"],
+      "@headless-ui-toolkit/navigation": ["../../packages/navigation/src/index.ts"],
+      "@headless-ui-toolkit/router": ["../../packages/router/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
+}

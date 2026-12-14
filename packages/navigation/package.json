@@ -1,0 +1,28 @@
+{
+  "name": "@headless-ui-toolkit/navigation",
+  "version": "1.0.0",
+  "description": "Navigation utilities built on headless-ui-toolkit router",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist"],
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "prepare": "tsup"
+  },
+  "dependencies": {
+    "@headless-ui-toolkit/router": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3"
+  }
+}
